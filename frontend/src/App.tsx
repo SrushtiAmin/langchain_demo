@@ -118,7 +118,11 @@ function App() {
   }
 
   const handleMessageSent = (message: Message) => {
-    setMessages([...messages, message])
+    console.log('App.tsx: handleMessageSent called with:', message)
+    console.log('App.tsx: Current messages before:', messages.length)
+    const newMessages = [...messages, message]
+    console.log('App.tsx: New messages after:', newMessages.length)
+    setMessages(newMessages)
   }
 
   const showNotification = (type: 'success' | 'error', message: string) => {
@@ -154,7 +158,7 @@ function App() {
           
           <div className="pdf-upload-section">
             <h2>📄 Upload Document</h2>
-            <p>Upload any file to start asking questions about its content</p>
+            <p>Upload a PDF file to start asking questions about its content</p>
             <PDFUpload
               userId={user.id}
               onUploadSuccess={handleUploadSuccess}
@@ -162,121 +166,6 @@ function App() {
             />
           </div>
         </div>
-
-        <style>{`
-          .upload-screen-container {
-            width: 100vw;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            display: flex;
-            flex-direction: column;
-          }
-
-          .upload-header {
-            background: white;
-            border-bottom: 1px solid #e5e5e5;
-            padding: 16px 24px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          }
-
-          .header-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-          }
-
-          .header-content h1 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-            color: #1f2937;
-          }
-
-          .user-info {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-          }
-
-          .user-info span {
-            color: #6b7280;
-            font-weight: 500;
-          }
-
-          .logout-button {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.2s;
-          }
-
-          .logout-button:hover {
-            background: #dc2626;
-          }
-
-          .upload-main-content {
-            flex: 1;
-            padding: 40px 24px;
-            max-width: 1200px;
-            margin: 0 auto;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 32px;
-          }
-
-          .notification {
-            padding: 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: 500;
-          }
-
-          .notification.success {
-            background: #ecfdf5;
-            color: #065f46;
-            border: 1px solid #10b981;
-          }
-
-          .notification.error {
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #f87171;
-          }
-
-          .pdf-upload-section {
-            background: white;
-            border-radius: 12px;
-            padding: 32px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            text-align: center;
-          }
-
-          .pdf-upload-section h2 {
-            margin: 0 0 8px 0;
-            font-size: 24px;
-            font-weight: 600;
-            color: #1f2937;
-          }
-
-          .pdf-upload-section p {
-            margin: 0 0 32px 0;
-            font-size: 16px;
-            color: #6b7280;
-          }
-        `}</style>
       </div>
     )
   }

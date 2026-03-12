@@ -64,39 +64,46 @@
   flex-direction: column;
   background: #f7f7f8;
   min-height: 0;
-  padding: 24px;
+  padding: 16px;
 }
 
 .notification {
   position: fixed;
   top: 20px;
   right: 20px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  color: white;
-  font-weight: 500;
+  left: 20px;
   z-index: 1000;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  animation: slideIn 0.3s ease;
+  padding: 16px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  max-width: 400px;
 }
 
-.notification.success {
-  background: #10b981;
+.split-screen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
 }
 
-.notification.error {
-  background: #ef4444;
+.file-viewer-section,
+.qa-section {
+  min-height: 300px;
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
+.upload-section {
+  margin-bottom: 16px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.feature-card {
+  padding: 20px;
 }
 
 .session-section {
@@ -113,7 +120,108 @@
   text-align: center;
 }
 
-/* Remove default margin and padding */
+/* Upload screen container */
+.upload-screen-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.upload-header {
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 16px 24px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.upload-header .header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.upload-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+.upload-header .user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.upload-header .user-info span {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.upload-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+  overflow-y: auto;
+}
+
+.pdf-upload-section {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.pdf-upload-section h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 24px 0;
+  text-align: center;
+}
+
+.pdf-upload-section p {
+  color: #6b7280;
+  margin: 0 0 32px 0;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.notification {
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-weight: 500;
+  width: 100%;
+  max-width: 600px;
+}
+
+.notification.success {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #10b981;
+}
+
+.notification.error {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #f87171;
+}
 * {
   margin: 0;
   padding: 0;
@@ -144,9 +252,27 @@ code {
     gap: 12px;
     text-align: center;
   }
+
+  .upload-header .header-content {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
   
   .main-content {
     padding: 16px;
+  }
+
+  .upload-main-content {
+    padding: 16px;
+  }
+
+  .split-screen {
+    grid-template-columns: 1fr;
+  }
+
+  .pdf-upload-section {
+    padding: 20px;
   }
   
   .notification {

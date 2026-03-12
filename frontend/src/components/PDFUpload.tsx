@@ -17,15 +17,19 @@ export const PDFUpload: React.FC<PDFUploadProps> = ({
   const [uploadedFile, setUploadedFile] = useState<string | null>(null)
 
   const handleFileUpload = async (file: File) => {
-    // Accept any file type - remove PDF restriction
+    console.log('=== UPLOAD START ===')
+    console.log('File:', file.name, file.type, file.size)
+    
+    // 10MB size limit
     if (file.size > 10 * 1024 * 1024) {
+      console.log('File too large:', file.size)
       onUploadError('File size must be less than 10MB')
       return
     }
 
     setUploading(true)
     setUploadedFile(file.name)
-
+    
     try {
       // First create a new session
       const sessionResponse = await axios.post('/api/sessions/create', {
@@ -35,11 +39,17 @@ export const PDFUpload: React.FC<PDFUploadProps> = ({
       
       const newSessionId = sessionResponse.data.session.id
 
-      // Then upload the PDF to the new session
+      // Then upload the file to the new session
       const formData = new FormData()
       formData.append('pdf', file)
       formData.append('userId', userId)
       formData.append('sessionId', newSessionId)
+
+      console.log('Sending request to:', `/api/upload/pdf`)
+      console.log('FormData entries:')
+      for (let [key, value] of formData.entries()) {
+        console.log(`  ${key}:`, value instanceof File ? `${value.name} (${value.size} bytes)` : value)
+      }
 
       const uploadResponse = await axios.post(`/api/upload/pdf`, formData, {
         headers: {
@@ -47,8 +57,20 @@ export const PDFUpload: React.FC<PDFUploadProps> = ({
         }
       })
 
-      onUploadSuccess(uploadResponse.data.fileName, uploadResponse.data.chunks, newSessionId)
+      console.log('Upload response:', uploadResponse.data)
+      
+      // Check if the upload was actually successful
+      if (uploadResponse.data.success && uploadResponse.data.chunksProcessed > 0) {
+        onUploadSuccess(uploadResponse.data.fileName, uploadResponse.data.chunksProcessed, newSessionId)
+      } else {
+        // Handle partial success or specific errors
+        const errorMsg = uploadResponse.data.error || 'File upload completed but processing failed'
+        console.warn('Upload processing issue:', uploadResponse.data)
+        onUploadError(errorMsg)
+      }
     } catch (error: any) {
+      console.error('Upload error:', error)
+      console.error('Error response:', error.response?.data)
       onUploadError(error.response?.data?.error || 'Failed to upload file')
     } finally {
       setUploading(false)
@@ -74,11 +96,6 @@ export const PDFUpload: React.FC<PDFUploadProps> = ({
 
   return (
     <div className="pdf-upload-container">
-      <div className="upload-header">
-        <h2>📄 Upload Document</h2>
-        <p>Upload any file to start asking questions about its content</p>
-      </div>
-
       <div
         className={`upload-area ${dragActive ? 'active' : ''} ${uploading ? 'uploading' : ''}`}
         onDragEnter={(e) => {
@@ -126,35 +143,24 @@ export const PDFUpload: React.FC<PDFUploadProps> = ({
         </div>
       )}
 
+      {/* Debug info */}
+      {import.meta.env.DEV && (
+        <div style={{ marginTop: '20px', padding: '10px', background: '#f0f0f0', fontSize: '12px' }}>
+          Debug: uploadedFile={uploadedFile}, uploading={uploading}
+        </div>
+      )}
+
       <style>{`
         .pdf-upload-container {
           width: 100%;
           max-width: none;
           margin: 0;
-          padding: 20px;
+          padding: 0;
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
           min-height: 100%;
-        }
-
-        .upload-header {
-          text-align: center;
-          margin-bottom: 32px;
-        }
-
-        .upload-header h2 {
-          font-size: 24px;
-          font-weight: 700;
-          color: #1f2937;
-          margin: 0 0 8px 0;
-        }
-
-        .upload-header p {
-          color: #6b7280;
-          margin: 0;
-          font-size: 16px;
         }
 
         .upload-area {

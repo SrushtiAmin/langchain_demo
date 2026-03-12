@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import axios from 'axios'
 import ReactMarkdown from 'react-markdown'
-import { PDFViewer } from './PDFViewer'
+import { FileViewer } from './FileViewer'
 
 interface Message {
   id: string
@@ -58,7 +58,7 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!input.trim() || loading) return
+    if (!input.trim()) return
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -74,22 +74,38 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
     setSources([])
 
     try {
+      console.log('Sending question:', currentInput)
       const response = await axios.post('/api/chat/ask', {
         userId,
         sessionId,
         question: currentInput
       })
 
+      console.log('Chat response:', response.data)
+      console.log('Response answer:', response.data.answer)
+      console.log('Response type:', typeof response.data.answer)
+      console.log('Response length:', response.data.answer?.length)
+
+      // Add visible debugging
+      if (!response.data.answer) {
+        console.error('No answer in response!')
+        alert('Debug: No answer received from backend')
+      }
+
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: response.data.answer,
+        content: response.data.answer || 'No answer received from backend',
         createdAt: new Date().toISOString()
       }
 
+      console.log('Created assistant message:', assistantMessage)
+      console.log('About to call onMessageSent with assistant message')
       onMessageSent(assistantMessage)
+      console.log('Called onMessageSent')
       setSources(response.data.sources || [])
     } catch (error: any) {
+      console.error('Chat error:', error)
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -112,7 +128,7 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
   return (
     <div className="split-screen-container">
       <div className="pdf-viewer-section">
-        <PDFViewer pdfUrl={pdfUrl} fileName={pdfFileName} />
+        <FileViewer pdfUrl={pdfUrl} fileName={pdfFileName} />
       </div>
       
       <div className="chat-section">
@@ -132,6 +148,21 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
             >
               📄 New Document
             </button>
+            {/* Debug button */}
+            <button 
+              onClick={() => {
+                const testMessage: Message = {
+                  id: Date.now().toString(),
+                  role: 'assistant',
+                  content: 'Test message: This is a debug message to verify rendering works!',
+                  createdAt: new Date().toISOString()
+                }
+                onMessageSent(testMessage)
+              }}
+              style={{marginLeft: '10px', background: '#ff6b6b', color: 'white', border: 'none', padding: '8px 12px', borderRadius: '4px', cursor: 'pointer'}}
+            >
+              🐞 Test Message
+            </button>
           </div>
         </div>
 
@@ -149,23 +180,26 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
             </div>
           ) : (
             <>
-              {messages.map((message) => (
-                <div key={message.id} className={`message ${message.role}`}>
-                  <div className="message-avatar">
-                    {message.role === 'user' ? '👤' : '🤖'}
-                  </div>
-                  <div className="message-content">
-                    {message.role === 'assistant' ? (
-                      <ReactMarkdown>{message.content}</ReactMarkdown>
-                    ) : (
-                      <p>{message.content}</p>
-                    )}
-                    <div className="message-time">
-                      {new Date(message.createdAt).toLocaleTimeString()}
+              {(() => {
+                console.log('Rendering messages:', messages.length)
+                return messages.map((message) => (
+                  <div key={message.id} className={`message ${message.role}`}>
+                    <div className="message-avatar">
+                      {message.role === 'user' ? '👤' : '🤖'}
+                    </div>
+                    <div className="message-content">
+                      {message.role === 'assistant' ? (
+                        <ReactMarkdown>{message.content}</ReactMarkdown>
+                      ) : (
+                        <p>{message.content}</p>
+                      )}
+                      <div className="message-time">
+                        {new Date(message.createdAt).toLocaleTimeString()}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              })()}
               
               {loading && (
                 <div className="message assistant">

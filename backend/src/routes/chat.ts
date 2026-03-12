@@ -1,9 +1,9 @@
 import express from 'express'
 import { prisma } from '../lib/prisma'
 import { embedText } from '../lib/embeddings'
-import { chromaClient } from '../lib/chroma'
 import { llm } from '../lib/llm'
 import { HumanMessage, SystemMessage } from '@langchain/core/messages'
+import { vectorStore } from './upload-basic'
 
 const router = express.Router()
 
@@ -31,28 +31,41 @@ router.post('/ask', async (req: any, res: any) => {
     console.log('Generating embedding for question...')
     const questionEmbedding = await embedText(question)
 
-    // 3. Search ChromaDB
+    // 3. Search VectorStore for relevant chunks
     let context = ''
     try {
-      const collectionName = `documents_${sessionId}`  // Match upload route naming
-      const collection = await chromaClient.getCollection({ name: collectionName })
-
-      const results = await collection.query({
-        queryEmbeddings: [questionEmbedding],
-        nResults: 5
-      })
-
-      if (results.documents && results.documents[0]) {
-        context = (results.documents[0] as string[]).join('\n\n')
+      console.log('Searching VectorStore for relevant chunks...')
+      console.log('Session ID:', sessionId)
+      
+      // Check if session has any documents
+      const sessionInfo = vectorStore.getSessionInfo(sessionId)
+      console.log('Session info:', sessionInfo)
+      
+      if (!sessionInfo.sessionExists) {
+        console.log('No documents found for session:', sessionId)
+        context = 'No document context found. Please upload a PDF first.'
+      } else {
+        const relevantDocs = await vectorStore.search(questionEmbedding, sessionId, 5)
+        
+        if (relevantDocs.length > 0) {
+          context = relevantDocs.map(doc => doc.chunk).join('\n\n')
+          console.log(`Found ${relevantDocs.length} relevant chunks`)
+          console.log('First chunk preview:', relevantDocs[0].chunk.substring(0, 100) + '...')
+        } else {
+          context = 'No document context found. Please upload a PDF first.'
+          console.log('No relevant chunks found for session with documents')
+        }
       }
-      console.log('Found', results.documents?.[0]?.length || 0, 'relevant chunks')
     } catch (searchError) {
-      console.warn('Search warning (possibly no collection yet):', searchError)
+      console.warn('Search warning:', searchError)
       context = 'No document context found. Please upload a PDF first.'
     }
 
     // 4. Generate response with Groq
     console.log('Generating response with Groq...')
+    console.log('Context length:', context.length)
+    console.log('Question:', question)
+    
     const systemPrompt = `You are a helpful AI assistant. Answer the user's question based ONLY on the provided context from a PDF document.
     
 Context:
@@ -60,12 +73,17 @@ ${context}
 
 If the context is empty or doesn't contain the answer, say "I don't have enough information from the uploaded document to answer this."`
 
+    console.log('System prompt length:', systemPrompt.length)
+    
     const response = await llm.invoke([
       new SystemMessage(systemPrompt),
       new HumanMessage(question)
     ])
 
     const answer = response.content.toString()
+    console.log('Groq response:', answer)
+    console.log('Response type:', typeof answer)
+    console.log('Response length:', answer.length)
 
     // 5. Save assistant response
     await prisma.message.create({
