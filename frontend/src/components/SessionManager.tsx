@@ -175,7 +175,7 @@ export const SessionManager: React.FC<SessionManagerProps> = ({
         )}
       </div>
 
-      <style jsx>{`
+      <style>{`
         .session-manager {
           width: 300px;
           background: white;

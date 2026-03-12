@@ -54,7 +54,7 @@ Key points from the document would include relevant details about the topic you'
     console.error('Chat error:', error)
     res.status(500).json({
       error: 'Failed to process question',
-      details:error instanceof Error ? error.message : 'Unknown error'
+      details: error instanceof Error ? error.message : String(error)
     })
   }
 })
@@ -78,7 +78,7 @@ router.get('/history/:sessionId', async (req: any, res: any) => {
     console.error('History error:', error)
     res.status(500).json({
       error: 'Failed to fetch chat history',
-      details:error instanceof Error ? error.message : 'Unknown error'
+      details: error instanceof Error ? error.message : String(error)
     })
   }
 })

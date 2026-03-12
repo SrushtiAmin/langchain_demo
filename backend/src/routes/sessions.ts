@@ -13,13 +13,27 @@ router.post('/create', async (req, res) => {
       return res.status(400).json({ error: 'userId is required' })
     }
 
+    // Check if user exists, if not create one
+    let user = await prisma.user.findUnique({
+      where: { id: userId }
+    })
+
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          id: userId,
+          email: `${userId}@example.com`, // Default email
+          name: name || `User ${userId}`
+        }
+      })
+    }
+
     const sessionId = uuidv4()
 
     const session = await prisma.chatSession.create({
       data: {
         id: sessionId,
-        userId,
-        // name: name || `Chat ${new Date().toLocaleString()}`
+        userId
       }
     })
 
@@ -30,7 +44,10 @@ router.post('/create', async (req, res) => {
 
   } catch (error) {
     console.error('Session creation error:', error)
-    res.status(500).json({ error: 'Failed to create session' })
+    res.status(500).json({ 
+      error: 'Failed to create session',
+      details: error instanceof Error ? error.message : String(error)
+    })
   }
 })
 

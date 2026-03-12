@@ -9,6 +9,8 @@ dotenv.config()
 import { uploadRouter } from "./src/routes/upload-basic"
 import { chatRouter } from "./src/routes/chat"
 import { sessionRouter } from "./src/routes/sessions"
+import { userRouter } from "./src/routes/users"
+import { filesRouter } from "./src/routes/files"
 
 const app = express()
 
@@ -19,6 +21,8 @@ app.use(express.json())
 app.use('/api/upload', uploadRouter)
 app.use('/api/chat', chatRouter)
 app.use('/api/sessions', sessionRouter)
+app.use('/api/users', userRouter)
+app.use('/api/files', filesRouter)
 
 app.get("/", (req, res) => {
   res.send("LangChain Demo API running")

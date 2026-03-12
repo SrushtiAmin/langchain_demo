@@ -13,6 +13,8 @@ declare global {
 
 const prisma = globalThis.__prisma || new PrismaClient({ adapter })
 
-if (process.env.NODE_ENV !== 'production') globalThis.__prisma = prisma
+if (process.env.NODE_ENV !== 'production') {
+  (globalThis as any).__prisma = prisma
+}
 
 export { prisma }
