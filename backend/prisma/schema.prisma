@@ -7,34 +7,34 @@ generator client {
 }
 
 model User {
-  id               String    @id @default(uuid())
-  email            String    @unique
-  name             String?
-  password         String?
-  emailVerified    Boolean   @default(false)
-  verificationToken String?   @unique
-  resetToken       String?   @unique
-  resetTokenExpiry DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt @default(now())
-  sessions         ChatSession[]
+  id                String        @id @default(uuid())
+  email             String        @unique
+  name              String?
+  password          String?
+  emailVerified     Boolean       @default(false)
+  verificationToken String?       @unique
+  resetToken        String?       @unique
+  resetTokenExpiry  DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @default(now()) @updatedAt
+  sessions          ChatSession[]
 }
 
 model ChatSession {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now())
   vectorIds String[] // Store ChromaDB vector IDs
-  fileName  String?  // Store original filename
+  fileName  String? // Store original filename
   messages  Message[]
 }
 
 model Message {
-  id        String   @id @default(uuid())
+  id        String      @id @default(uuid())
   sessionId String
   session   ChatSession @relation(fields: [sessionId], references: [id])
   role      String
   content   String
-  createdAt DateTime @default(now())
+  createdAt DateTime    @default(now())
 }

@@ -1,7 +1,8 @@
 import { ChromaClient } from 'chromadb'
 
+// Use in-memory ChromaDB with proper configuration
 const chromaClient = new ChromaClient({
-  path: `http://${process.env.CHROMA_HOST || 'localhost'}:${process.env.CHROMA_PORT || '8000'}`
+  path: "http://localhost:8000"
 })
 
 export { chromaClient }
