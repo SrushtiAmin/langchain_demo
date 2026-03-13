@@ -33,6 +33,7 @@ router.post('/ask', async (req: any, res: any) => {
 
     // 3. Search VectorStore for relevant chunks
     let context = ''
+    let relevantDocs: any[] = []
     try {
       console.log('Searching VectorStore for relevant chunks...')
       console.log('Session ID:', sessionId)
@@ -45,7 +46,7 @@ router.post('/ask', async (req: any, res: any) => {
         console.log('No documents found for session:', sessionId)
         context = 'No document context found. Please upload a PDF first.'
       } else {
-        const relevantDocs = await vectorStore.search(questionEmbedding, sessionId, 5)
+        relevantDocs = await vectorStore.search(questionEmbedding, sessionId, 5)
         
         if (relevantDocs.length > 0) {
           context = relevantDocs.map(doc => doc.chunk).join('\n\n')
@@ -67,11 +68,11 @@ router.post('/ask', async (req: any, res: any) => {
     console.log('Question:', question)
     
     const systemPrompt = `You are a helpful AI assistant. Answer the user's question based ONLY on the provided context from a PDF document.
-    
+
 Context:
 ${context}
 
-If the context is empty or doesn't contain the answer, say "I don't have enough information from the uploaded document to answer this."`
+Answer the question based on the context above. If the context doesn't contain the answer, try your best to provide a helpful response based on what information is available.`
 
     console.log('System prompt length:', systemPrompt.length)
     
@@ -97,7 +98,11 @@ If the context is empty or doesn't contain the answer, say "I don't have enough 
     res.json({
       success: true,
       answer: answer,
-      sources: context !== 'No document context found. Please upload a PDF first.' ? ['PDF Context'] : [],
+      sources: context !== 'No document context found. Please upload a PDF first.' ? relevantDocs.map(doc => ({
+        fileName: doc.fileName || 'Document',
+        chunkIndex: doc.chunkIndex,
+        preview: doc.chunk.substring(0, 150) + '...'
+      })) : [],
       message: 'Question answered successfully'
     })
 

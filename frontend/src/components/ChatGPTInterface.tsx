@@ -22,8 +22,8 @@ interface ChatGPTInterfaceProps {
   messages: Message[]
   onMessageSent: (message: Message) => void
   onNewDocument: () => void
-  pdfUrl?: string
-  pdfFileName?: string
+  pdfUrl,
+  pdfFileName
 }
 
 export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
@@ -37,7 +37,7 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
 }) => {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [sources, setSources] = useState<Source[]>([])
+  const [sources, setSources] = useState<any[]>([])
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -81,15 +81,18 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
         question: currentInput
       })
 
-      console.log('Chat response:', response.data)
+      console.log('=== API RESPONSE ===')
+      console.log('Full response:', response)
+      console.log('Response data:', response.data)
+      console.log('Response success:', response.data.success)
       console.log('Response answer:', response.data.answer)
-      console.log('Response type:', typeof response.data.answer)
-      console.log('Response length:', response.data.answer?.length)
+      console.log('Response answer type:', typeof response.data.answer)
+      console.log('Response answer length:', response.data.answer?.length)
 
-      // Add visible debugging
-      if (!response.data.answer) {
-        console.error('No answer in response!')
+      if (!response.data.success || !response.data.answer) {
+        console.error('API returned no answer!')
         alert('Debug: No answer received from backend')
+        return
       }
 
       const assistantMessage: Message = {
@@ -99,10 +102,13 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
         createdAt: new Date().toISOString()
       }
 
-      console.log('Created assistant message:', assistantMessage)
-      console.log('About to call onMessageSent with assistant message')
+      console.log('=== CREATING MESSAGE ===')
+      console.log('Assistant message:', assistantMessage)
+      console.log('About to call onMessageSent')
+      
       onMessageSent(assistantMessage)
-      console.log('Called onMessageSent')
+      
+      console.log('=== MESSAGE SENT ===')
       setSources(response.data.sources || [])
     } catch (error: any) {
       console.error('Chat error:', error)
@@ -148,13 +154,13 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
             >
               📄 New Document
             </button>
-            {/* Debug button */}
+            {/* Test button to verify message rendering */}
             <button 
               onClick={() => {
                 const testMessage: Message = {
                   id: Date.now().toString(),
                   role: 'assistant',
-                  content: 'Test message: This is a debug message to verify rendering works!',
+                  content: `Test message at ${new Date().toLocaleTimeString()}: If you see this, the message rendering is working!`,
                   createdAt: new Date().toISOString()
                 }
                 onMessageSent(testMessage)
@@ -165,8 +171,15 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
             </button>
           </div>
         </div>
-
+        
         <div className="messages-container">
+          {/* Debug: Show current messages count */}
+          <div style={{background: '#3b82f6', padding: '10px', borderRadius: '5px', margin: '10px', color: 'white', fontSize: '12px', textAlign: 'center'}}>
+            <strong>DEBUG: Messages count: {messages.length}</strong>
+            <br />
+            <small>Test: Click 🐞 Test Message button to verify rendering</small>
+          </div>
+          
           {messages.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">💬</div>
@@ -174,68 +187,63 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
               <p>Ask anything about your uploaded PDF document</p>
               <div className="suggestions">
                 <div className="suggestion">What is this document about?</div>
-                <div className="suggestion">Summarize the key points</div>
-                <div className="suggestion">What are the main findings?</div>
+                <div className="suggestion">Summarize key points</div>
+                <div className="suggestion">What are main findings?</div>
               </div>
             </div>
           ) : (
-            <>
-              {(() => {
-                console.log('Rendering messages:', messages.length)
-                return messages.map((message) => (
-                  <div key={message.id} className={`message ${message.role}`}>
-                    <div className="message-avatar">
-                      {message.role === 'user' ? '👤' : '🤖'}
-                    </div>
-                    <div className="message-content">
-                      {message.role === 'assistant' ? (
-                        <ReactMarkdown>{message.content}</ReactMarkdown>
-                      ) : (
-                        <p>{message.content}</p>
-                      )}
-                      <div className="message-time">
-                        {new Date(message.createdAt).toLocaleTimeString()}
-                      </div>
-                    </div>
-                  </div>
-                ))
-              })()}
-              
-              {loading && (
-                <div className="message assistant">
-                  <div className="message-avatar">🤖</div>
-                  <div className="message-content">
-                    <div className="typing-indicator">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
+            messages.map((message) => (
+              <div key={message.id} className={`message ${message.role}`}>
+                <div className="message-avatar">
+                  {message.role === 'user' ? '👤' : '🤖'}
+                </div>
+                <div className="message-content">
+                  {message.role === 'assistant' ? (
+                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                  ) : (
+                    <p>{message.content}</p>
+                  )}
+                  <div className="message-time">
+                    {new Date(message.createdAt).toLocaleTimeString()}
                   </div>
                 </div>
-              )}
-            </>
+              </div>
+            ))
+          )}
+          
+          {loading && (
+            <div className="message assistant">
+              <div className="message-avatar">🤖</div>
+              <div className="message-content">
+                <div className="typing-indicator">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+          )}
+          
+          {sources.length > 0 && (
+            <div className="sources-panel">
+              <div className="sources-header">
+                <h3>📚 Sources</h3>
+              </div>
+              <div className="sources-list">
+                {sources.map((source, index) => (
+                  <div key={index} className="source-item">
+                    <div className="source-title">
+                      <strong>{source.fileName}</strong> - Chunk {source.chunkIndex}
+                    </div>
+                    <div className="source-preview">{source.preview}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
           
           <div ref={messagesEndRef} />
         </div>
-
-        {sources.length > 0 && (
-          <div className="sources-panel">
-            <div className="sources-header">
-              <h3>📚 Sources</h3>
-            </div>
-            <div className="sources-list">
-              {sources.map((source, index) => (
-                <div key={index} className="source-item">
-                  <div className="source-title">
-                    <strong>{source.fileName}</strong> - Chunk {source.chunkIndex}
-                  </div>
-                  <div className="source-preview">{source.preview}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="input-form">
           <div className="input-container">
@@ -254,14 +262,7 @@ export const ChatGPTInterface: React.FC<ChatGPTInterfaceProps> = ({
               disabled={loading || !input.trim()} 
               className="send-button"
             >
-              {loading ? (
-                <div className="send-spinner"></div>
-              ) : (
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-              )}
+              {loading ? '🔄 Thinking...' : '📤 Send'}
             </button>
           </div>
           <div className="input-hint">

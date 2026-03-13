@@ -120,9 +120,15 @@ function App() {
   const handleMessageSent = (message: Message) => {
     console.log('App.tsx: handleMessageSent called with:', message)
     console.log('App.tsx: Current messages before:', messages.length)
-    const newMessages = [...messages, message]
-    console.log('App.tsx: New messages after:', newMessages.length)
-    setMessages(newMessages)
+    console.log('App.tsx: Current messages:', messages)
+    
+    // Force state update with proper React pattern
+    setMessages(prevMessages => {
+      const newMessages = [...prevMessages, message]
+      console.log('App.tsx: New messages after:', newMessages.length)
+      console.log('App.tsx: New messages array:', newMessages)
+      return newMessages
+    })
   }
 
   const showNotification = (type: 'success' | 'error', message: string) => {
